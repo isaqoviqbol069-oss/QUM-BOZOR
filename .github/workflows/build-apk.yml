@@ -1,0 +1,46 @@
+
+name: QUM BOZOR APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Java sozlash
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Gradle o‘rnatish
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: ZIP arxivni ochish
+        run: |
+          mkdir project
+          unzip -q QUM_BOZOR_ANDROID_APK_LOYIHA.zip -d project
+
+      - name: APK yig‘ish
+        run: |
+          FILE=$(find project -name settings.gradle.kts -print -quit)
+          test -n "$FILE"
+          DIR=$(dirname "$FILE")
+          gradle -p "$DIR" assembleDebug --stacktrace
+
+      - name: APK saqlash
+        uses: actions/upload-artifact@v4
+        with:
+          name: QUM-BOZOR-APK
+          path: project/**/app/build/outputs/apk/debug/*.apk
